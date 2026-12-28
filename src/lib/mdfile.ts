@@ -175,7 +175,13 @@ export class MDFile implements IMDFile {
         const fullPath = path.join(path.dirname(this._path), link.link);
         const [filePath, hash] = fullPath.split('#');
 
-        // Relative links should point to a md file.
+        // Images can have fragments (e.g. SVG symbols), but not Markdown headings.
+        if (/\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(filePath)) {
+            link.isValid = fs.existsSync(filePath) && fs.statSync(filePath).isFile(); // eslint-disable-line no-sync
+
+            return;
+        }
+
         if (!filePath.endsWith('.md')) {
             link.isValid = false;
 
