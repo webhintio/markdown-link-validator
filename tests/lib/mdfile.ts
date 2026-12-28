@@ -221,3 +221,14 @@ test('Relative links are validated correctly', async (t) => {
         t.is(link.isValid, relativeLinks[link.link].valid);
     });
 });
+
+test('Relative image links must point to existing files', async (t) => {
+    const mdfile = new MDFile(__dirname, 'fixtures/mdfile/images.md', []);
+
+    await mdfile.validateLinks();
+
+    const links = [...mdfile.relativeLinks];
+
+    t.true(links[0].isValid);
+    t.false(links[1].isValid);
+});
